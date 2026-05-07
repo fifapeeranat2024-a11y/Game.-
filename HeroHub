@@ -1,0 +1,141 @@
+local HeroHubLib = {}
+local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
+
+function HeroHubLib:CreateWindow(hubName)
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "HeroHub"
+    ScreenGui.Parent = CoreGui
+    ScreenGui.ResetOnSpawn = false
+
+    local MainFrame = Instance.new("Frame")
+    local UICorner = Instance.new("UICorner")
+    local UIStroke = Instance.new("UIStroke")
+    
+    MainFrame.Name = "MainFrame"
+    MainFrame.Parent = ScreenGui
+    MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 20)
+    MainFrame.Position = UDim2.new(0.5, -150, 0.5, -150)
+    MainFrame.Size = UDim2.new(0, 300, 0, 300) -- ทรงจัตุรัส
+    MainFrame.BorderSizePixel = 0
+    MainFrame.Active = true
+    MainFrame.Draggable = true
+
+    UICorner.CornerRadius = UDim.new(0, 12)
+    UICorner.Parent = MainFrame
+
+    UIStroke.Thickness = 2
+    UIStroke.Color = Color3.fromRGB(40, 40, 45)
+    UIStroke.Parent = MainFrame
+
+    -- หัวข้อ
+    local Title = Instance.new("TextLabel")
+    Title.Size = UDim2.new(1, 0, 0, 40)
+    Title.BackgroundTransparency = 1
+    Title.Text = hubName
+    Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Title.Font = Enum.Font.GothamBold
+    Title.TextSize = 16
+    Title.Parent = MainFrame
+
+    -- แถบเลือกเมนู (Tab Sidebar/Top)
+    local TabContainer = Instance.new("ScrollingFrame")
+    TabContainer.Name = "TabContainer"
+    TabContainer.Parent = MainFrame
+    TabContainer.Position = UDim2.new(0, 10, 0, 40)
+    TabContainer.Size = UDim2.new(1, -20, 0, 30)
+    TabContainer.BackgroundTransparency = 1
+    TabContainer.CanvasSize = UDim2.new(0, 0, 0, 0)
+    TabContainer.AutomaticCanvasSize = Enum.AutomaticSize.X
+    TabContainer.ScrollBarThickness = 0
+
+    local TabListLayout = Instance.new("UIListLayout")
+    TabListLayout.Parent = TabContainer
+    TabListLayout.FillDirection = Enum.FillDirection.Horizontal
+    TabListLayout.Padding = UDim.new(0, 8)
+
+    -- พื้นที่แสดงเนื้อหาของแต่ละเมนู
+    local PageContainer = Instance.new("Frame")
+    PageContainer.Name = "PageContainer"
+    PageContainer.Parent = MainFrame
+    PageContainer.Position = UDim2.new(0, 10, 0, 80)
+    PageContainer.Size = UDim2.new(1, -20, 1, -90)
+    PageContainer.BackgroundTransparency = 1
+
+    local LibFunctions = {}
+    local FirstPage = true
+
+    -- ฟังก์ชันสร้างเมนู (Tab)
+    function LibFunctions:CreateTab(tabName)
+        local TabBtn = Instance.new("TextButton")
+        local TabCorner = Instance.new("UICorner")
+        
+        TabBtn.Name = tabName .. "_Tab"
+        TabBtn.Parent = TabContainer
+        TabBtn.Size = UDim2.new(0, 80, 1, 0)
+        TabBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+        TabBtn.Text = tabName
+        TabBtn.TextColor3 = Color3.fromRGB(150, 150, 150)
+        TabBtn.Font = Enum.Font.GothamMedium
+        TabBtn.TextSize = 12
+        TabBtn.BorderSizePixel = 0
+        TabCorner.CornerRadius = UDim.new(0, 6)
+        TabCorner.Parent = TabBtn
+
+        local Page = Instance.new("ScrollingFrame")
+        Page.Name = tabName .. "_Page"
+        Page.Parent = PageContainer
+        Page.Size = UDim2.new(1, 0, 1, 0)
+        Page.BackgroundTransparency = 1
+        Page.Visible = false
+        Page.ScrollBarThickness = 0
+        Page.CanvasSize = UDim2.new(0, 0, 0, 0)
+        Page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+
+        local PageList = Instance.new("UIListLayout")
+        PageList.Parent = Page
+        PageList.Padding = UDim.new(0, 6)
+
+        -- เลือกเมนูแรกให้อัตโนมัติ
+        if FirstPage then
+            Page.Visible = true
+            TabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            TabBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
+            FirstPage = false
+        end
+
+        TabBtn.MouseButton1Click:Connect(function()
+            for _, p in pairs(PageContainer:GetChildren()) do p.Visible = false end
+            for _, t in pairs(TabContainer:GetChildren()) do 
+                if t:IsA("TextButton") then 
+                    t.TextColor3 = Color3.fromRGB(150, 150, 150) 
+                    t.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+                end 
+            end
+            Page.Visible = true
+            TabBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            TabBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
+        end)
+
+        local PageFunctions = {}
+        function PageFunctions:CreateButton(btnText, callback)
+            local Button = Instance.new("TextButton")
+            local bCorner = Instance.new("UICorner")
+            Button.Size = UDim2.new(1, 0, 0, 35)
+            Button.BackgroundColor3 = Color3.fromRGB(35, 35, 40)
+            Button.Text = btnText
+            Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+            Button.Font = Enum.Font.Gotham
+            Button.TextSize = 13
+            Button.Parent = Page
+            bCorner.CornerRadius = UDim.new(0, 6)
+            bCorner.Parent = Button
+            Button.MouseButton1Click:Connect(function() pcall(callback) end)
+        end
+        return PageFunctions
+    end
+
+    return LibFunctions
+end
+
+return HeroHubLib
